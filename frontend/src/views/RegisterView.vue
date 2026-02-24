@@ -54,7 +54,7 @@ async function submit() {
         </p>
       </div>
 
-      <div v-if="error" class="mb-5 px-4 py-3 border-l-2 flex items-center gap-2" style="border-color:var(--color-red);background:rgba(204,90,74,0.08)">
+      <div v-if="error" class="mb-5 px-4 py-3 border-l-2 flex items-center gap-2" style="border-color:var(--color-red);background:rgba(192,82,69,0.08)">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--color-red)">
           <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
         </svg>

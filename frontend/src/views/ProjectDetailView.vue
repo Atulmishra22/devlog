@@ -215,7 +215,7 @@ const statusStyle = {
         </div>
 
         <!-- Delete confirm -->
-        <div v-if="confirmDelete" class="mt-6 px-4 py-3 border-l-2 flex items-center justify-between gap-4" style="border-color:var(--color-red);background:rgba(204,90,74,0.06)">
+        <div v-if="confirmDelete" class="mt-6 px-4 py-3 border-l-2 flex items-center justify-between gap-4" style="border-color:var(--color-red);background:rgba(192,82,69,0.06)">
           <p style="font-size:0.8125rem;color:var(--color-red)">This will permanently delete the project and all its logs.</p>
           <div class="flex gap-2 flex-shrink-0">
             <button @click="deleteProject" :disabled="deleting" class="btn-danger text-xs py-1.5 px-4">

@@ -115,7 +115,7 @@ function submit() {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: rgba(217, 119, 6, 0.12);
+  background: rgba(212, 152, 40, 0.12);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -202,9 +202,9 @@ function submit() {
 }
 
 .btn-hide {
-  background: rgba(217, 119, 6, 0.15);
-  color: var(--color-amber, #d97706);
-  border: 1px solid rgba(217, 119, 6, 0.4);
+  background: rgba(212, 152, 40, 0.15);
+  color: var(--color-amber);
+  border: 1px solid rgba(212, 152, 40, 0.4);
   border-radius: 6px;
   font-family: var(--font-mono);
   font-size: 0.7rem;
@@ -213,8 +213,8 @@ function submit() {
   transition: background 0.15s, border-color 0.15s;
 }
 .btn-hide:hover:not(:disabled) {
-  background: rgba(217, 119, 6, 0.25);
-  border-color: rgba(217, 119, 6, 0.7);
+  background: rgba(212, 152, 40, 0.25);
+  border-color: rgba(212, 152, 40, 0.7);
 }
 .btn-hide:disabled {
   opacity: 0.4;

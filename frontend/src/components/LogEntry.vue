@@ -135,7 +135,7 @@ function onCommentDeleted(id) {
     </div>
 
     <!-- Hidden banner (non-staff, non-owner) -->
-    <div v-if="log.is_hidden && !isOwner && !isStaff" class="py-4 px-4 border-l-2 flex items-center gap-3" style="border-color:var(--color-red);background:rgba(204,90,74,0.06)">
+    <div v-if="log.is_hidden && !isOwner && !isStaff" class="py-4 px-4 border-l-2 flex items-center gap-3" style="border-color:var(--color-red);background:rgba(192,82,69,0.06)">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--color-red);flex-shrink:0">
         <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
       </svg>
@@ -163,7 +163,7 @@ function onCommentDeleted(id) {
         <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
           <!-- Staff: hidden badge + restore -->
           <template v-if="isStaff && log.is_hidden">
-            <span class="badge mr-1" style="background:rgba(204,90,74,0.15);color:var(--color-red)">hidden</span>
+            <span class="badge mr-1" style="background:rgba(192,82,69,0.15);color:var(--color-red)">hidden</span>
             <button @click="staffUnhideLog" class="p-1.5 transition-opacity hover:opacity-60" style="color:var(--color-green)" title="Restore">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
             </button>
@@ -194,7 +194,7 @@ function onCommentDeleted(id) {
       </div>
 
       <!-- Delete confirm -->
-      <div v-if="confirmDelete" class="mb-4 px-4 py-3 border-l-2 flex items-center justify-between gap-3" style="border-color:var(--color-red);background:rgba(204,90,74,0.06)">
+      <div v-if="confirmDelete" class="mb-4 px-4 py-3 border-l-2 flex items-center justify-between gap-3" style="border-color:var(--color-red);background:rgba(192,82,69,0.06)">
         <p style="font-size:0.8125rem;color:var(--color-red)">Delete this entry permanently?</p>
         <div class="flex gap-2 flex-shrink-0">
           <button @click="deleteLog" class="btn-danger text-xs py-1 px-3">Delete</button>

@@ -66,7 +66,7 @@ async function submit() {
     <h1 style="font-family:var(--font-display);font-size:2rem;font-weight:700;color:var(--color-text)" class="mb-1">New Project</h1>
     <p style="color:var(--color-text-2);font-size:0.875rem" class="mb-8">Start documenting a project you're working on.</p>
 
-    <div v-if="error" class="mb-6 px-4 py-3 border-l-2" style="border-color:var(--color-red);background:rgba(204,90,74,0.06)">
+    <div v-if="error" class="mb-6 px-4 py-3 border-l-2" style="border-color:var(--color-red);background:rgba(192,82,69,0.06)">
       <span style="font-size:0.8125rem;color:var(--color-red)">{{ error }}</span>
     </div>
 

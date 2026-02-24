@@ -16,7 +16,7 @@ onClickOutside(dropdownRef, () => { menuOpen.value = false })
 
 // Dynamic navbar bg — dark: deep warm black, light: warm parchment
 const navBg = computed(() =>
-  theme.isDark ? 'rgba(13,11,8,0.96)' : 'rgba(232,220,200,0.97)'
+  theme.isDark ? 'rgba(22,18,13,0.96)' : 'rgba(232,220,200,0.97)'
 )
 
 function logout() {

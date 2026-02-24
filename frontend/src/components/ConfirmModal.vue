@@ -74,7 +74,7 @@ const emit = defineEmits(['confirm', 'cancel'])
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: rgba(204, 90, 74, 0.1);
+  background: rgba(192, 82, 69, 0.1);
   display: flex;
   align-items: center;
   justify-content: center;

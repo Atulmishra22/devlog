@@ -227,7 +227,7 @@ async function deleteUserModal(u) {
         <div class="flex items-center gap-2 mb-3">
           <div class="w-px h-4" style="background:var(--color-amber)"></div>
           <span style="font-family:var(--font-mono);font-size:0.6rem;letter-spacing:0.12em;color:var(--color-text-3);text-transform:uppercase">Admin Panel</span>
-          <span class="badge ml-1" style="background:rgba(224,168,50,0.15);color:var(--color-amber)">Admin</span>
+          <span class="badge ml-1" style="background:rgba(212,152,40,0.15);color:var(--color-amber)">Admin</span>
         </div>
         <h1 style="font-family:var(--font-display);font-size:2rem;font-weight:700;color:var(--color-text)">System Control</h1>
         <p style="color:var(--color-text-2);font-size:0.875rem" class="mt-1">Full platform access &mdash; {{ auth.user?.username }}</p>
@@ -330,7 +330,7 @@ async function deleteUserModal(u) {
             <div class="flex items-center gap-2 flex-wrap mb-1">
               <span style="font-family:var(--font-display);font-weight:600;color:var(--color-text);font-size:0.9375rem">{{ u.username }}</span>
               <span v-for="r in u.roles" :key="r" class="badge text-[10px]" :style="roleColor(r)">{{ r }}</span>
-              <span v-if="u.is_suspended" class="badge text-[10px]" style="background:rgba(204,90,74,0.15);color:var(--color-red)">suspended</span>
+              <span v-if="u.is_suspended" class="badge text-[10px]" style="background:rgba(192,82,69,0.15);color:var(--color-red)">suspended</span>
             </div>
             <p style="font-family:var(--font-mono);font-size:0.6rem;color:var(--color-text-3)">{{ u.email }} · joined {{ formatDate(u.created_at) }} · {{ u.project_count }} projects</p>
             <p v-if="u.suspended_reason" class="mt-1" style="font-size:0.75rem;color:var(--color-red)">Reason: {{ u.suspended_reason }}</p>
@@ -390,7 +390,7 @@ async function deleteUserModal(u) {
     <div v-else-if="tab === 'announcements'">
       <div class="card mb-8" style="border-color:var(--color-border)">
         <h3 style="font-family:var(--font-display);font-size:1rem;font-weight:600;color:var(--color-text)" class="mb-4">Post New Announcement</h3>
-        <div v-if="annError" class="mb-4 px-3 py-2 border-l-2" style="border-color:var(--color-red);background:rgba(204,90,74,0.06)">
+        <div v-if="annError" class="mb-4 px-3 py-2 border-l-2" style="border-color:var(--color-red);background:rgba(192,82,69,0.06)">
           <span style="font-size:0.8125rem;color:var(--color-red)">{{ annError }}</span>
         </div>
         <div class="space-y-4">
@@ -461,8 +461,8 @@ async function deleteUserModal(u) {
                 <div class="flex items-center gap-2 flex-wrap">
                   <span style="font-family:var(--font-display);font-size:1.1rem;font-weight:700;color:var(--color-text)">{{ selectedUser.username }}</span>
                   <span v-for="r in selectedUser.roles" :key="r" class="badge text-[10px]" :style="roleColor(r)">{{ r }}</span>
-                  <span v-if="selectedUser.is_suspended" class="badge text-[10px]" style="background:rgba(204,90,74,0.15);color:var(--color-red)">suspended</span>
-                  <span v-if="!selectedUser.active" class="badge text-[10px]" style="background:rgba(204,90,74,0.1);color:var(--color-text-3)">inactive</span>
+                  <span v-if="selectedUser.is_suspended" class="badge text-[10px]" style="background:rgba(192,82,69,0.15);color:var(--color-red)">suspended</span>
+                  <span v-if="!selectedUser.active" class="badge text-[10px]" style="background:rgba(192,82,69,0.1);color:var(--color-text-3)">inactive</span>
                 </div>
                 <p style="font-family:var(--font-mono);font-size:0.6rem;color:var(--color-text-3)">ID #{{ selectedUser.id }}</p>
               </div>
@@ -509,7 +509,7 @@ async function deleteUserModal(u) {
               </span>
             </div>
             <!-- Suspension info -->
-            <div v-if="selectedUser.is_suspended" class="px-4 py-3 border-l-2" style="border-color:var(--color-red);background:rgba(204,90,74,0.06);border-radius:1px">
+            <div v-if="selectedUser.is_suspended" class="px-4 py-3 border-l-2" style="border-color:var(--color-red);background:rgba(192,82,69,0.06);border-radius:1px">
               <p class="label" style="margin-bottom:0.25rem">Suspension Reason</p>
               <p style="font-size:0.8125rem;color:var(--color-red)">{{ selectedUser.suspended_reason || 'No reason provided.' }}</p>
               <p style="font-family:var(--font-mono);font-size:0.6rem;color:var(--color-text-3);margin-top:0.25rem">Since {{ formatDate(selectedUser.suspended_at) }}</p>

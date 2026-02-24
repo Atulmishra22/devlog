@@ -43,6 +43,15 @@ async function unhideLog(log) {
   catch (e) { alert(e.response?.data?.error || 'Failed') }
 }
 
+// Restore from the Recent Logs tab — mutate in-place for instant feedback
+async function unhideFromLogs(log) {
+  try {
+    await api.post(`/moderation/logs/${log.id}/unhide`)
+    const target = logs.value.find(l => l.id === log.id)
+    if (target) { target.is_hidden = false; target.hidden_reason = null }
+  } catch (e) { alert(e.response?.data?.error || 'Failed') }
+}
+
 async function modDeleteLog(log) {
   askConfirm(
     'Delete Log Entry',
@@ -83,7 +92,8 @@ async function handleHideConfirm(reason) {
   hideModal.show = false
   try {
     await api.post(`/moderation/logs/${hideModal.log.id}/hide`, { reason })
-    await loadLogs(true)
+    const target = logs.value.find(l => l.id === hideModal.log.id)
+    if (target) { target.is_hidden = true; target.hidden_reason = reason }
   } catch (e) { alert(e.response?.data?.error || 'Failed') }
 }
 
@@ -155,7 +165,7 @@ function excerpt(text, n = 120) {
       <div class="flex items-center gap-2 mb-3">
         <div class="w-px h-4" style="background:var(--color-blue)"></div>
         <span style="font-family:var(--font-mono);font-size:0.6rem;letter-spacing:0.12em;color:var(--color-text-3);text-transform:uppercase">Moderator Panel</span>
-        <span class="badge ml-1" style="background:rgba(107,154,191,0.15);color:var(--color-blue)">Mod</span>
+        <span class="badge ml-1" style="background:rgba(93,141,176,0.15);color:var(--color-blue)">Mod</span>
       </div>
       <h1 style="font-family:var(--font-display);font-size:2rem;font-weight:700;color:var(--color-text)">Moderation Queue</h1>
       <p style="color:var(--color-text-2);font-size:0.875rem" class="mt-1">Review and manage community content quality.</p>
@@ -198,7 +208,7 @@ function excerpt(text, n = 120) {
           <div class="flex items-start justify-between gap-4">
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-2 mb-2 flex-wrap">
-                <span class="badge" style="background:rgba(204,90,74,0.15);color:var(--color-red)">hidden</span>
+                <span class="badge" style="background:rgba(192,82,69,0.15);color:var(--color-red)">hidden</span>
                 <span style="font-family:var(--font-mono);font-size:0.6rem;color:var(--color-text-3)">@{{ log.owner_username }} · {{ log.project_title }}</span>
                 <span style="font-family:var(--font-mono);font-size:0.6rem;color:var(--color-text-3)">· hidden {{ formatDate(log.hidden_at) }}</span>
               </div>
@@ -232,7 +242,7 @@ function excerpt(text, n = 120) {
           <div class="flex items-start justify-between gap-4">
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-2 mb-1.5 flex-wrap">
-                <span v-if="log.is_hidden" class="badge" style="background:rgba(204,90,74,0.15);color:var(--color-red)">hidden</span>
+                <span v-if="log.is_hidden" class="badge" style="background:rgba(192,82,69,0.15);color:var(--color-red)">hidden</span>
                 <span style="font-family:var(--font-mono);font-size:0.6rem;color:var(--color-text-3)">@{{ log.owner_username }} · {{ log.project_title }} · {{ formatDate(log.created_at) }}</span>
               </div>
               <h4 style="font-family:var(--font-display);font-size:0.9375rem;font-weight:600;color:var(--color-text)" class="mb-1">{{ log.title || 'Untitled entry' }}</h4>
@@ -240,7 +250,7 @@ function excerpt(text, n = 120) {
             </div>
             <div class="flex flex-col gap-1.5 flex-shrink-0">
               <button v-if="!log.is_hidden" @click="hideLog(log)" class="btn-ghost-red text-xs py-1.5 px-3">Hide</button>
-              <button v-else @click="unhideLog(log)" class="btn-ghost-green text-xs py-1.5 px-3">Restore</button>
+              <button v-else @click="unhideFromLogs(log)" class="btn-ghost-green text-xs py-1.5 px-3">Restore</button>
               <button @click="deleteLog(log)" class="btn-danger text-xs py-1.5 px-3">Delete</button>
             </div>
           </div>

@@ -27,11 +27,11 @@ const editMood = ref(props.log.mood || '')
 const commentCount = ref(props.log.comment_count ?? 0)
 
 const moodMap = {
-  excited:    { emoji: '🚀', label: 'excited',    style: 'color:var(--color-amber)' },
-  productive: { emoji: '⚡', label: 'productive', style: 'color:var(--color-amber)' },
-  stuck:      { emoji: '🔧', label: 'stuck',      style: 'color:var(--color-red)' },
-  learning:   { emoji: '📚', label: 'learning',   style: 'color:var(--color-blue)' },
-  happy:      { emoji: '😊', label: 'happy',      style: 'color:var(--color-green)' },
+  excited:    { emoji: '🚀', label: 'excited',    cls: 'mood-amber' },
+  productive: { emoji: '⚡', label: 'productive', cls: 'mood-amber' },
+  stuck:      { emoji: '🔧', label: 'stuck',      cls: 'mood-red'   },
+  learning:   { emoji: '📚', label: 'learning',   cls: 'mood-blue'  },
+  happy:      { emoji: '😊', label: 'happy',      cls: 'mood-green' },
 }
 
 function formatDate(iso) {
@@ -141,7 +141,7 @@ function onCommentDeleted(id) {
             <span style="font-family:var(--font-mono);font-size:0.6rem;color:var(--color-text-3)">{{ formatDate(log.created_at) }}</span>
             <template v-if="log.mood && moodMap[log.mood]">
               <span style="color:var(--color-border)">·</span>
-              <span style="font-family:var(--font-mono);font-size:0.6rem" :style="moodMap[log.mood].style">{{ moodMap[log.mood].emoji }} {{ log.mood }}</span>
+              <span class="mood-tag" :class="moodMap[log.mood].cls">{{ moodMap[log.mood].emoji }} {{ log.mood }}</span>
             </template>
           </div>
           <h4 v-if="log.title" style="font-family:var(--font-display);font-size:1rem;font-weight:600;color:var(--color-text);line-height:1.3">{{ log.title }}</h4>

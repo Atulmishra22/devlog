@@ -25,6 +25,29 @@ html.light {
 
 html.light body { background-color: var(--color-bg); }
 
+/* Mood pill overrides — use light-mode brand colors for backgrounds */
+html.light .mood-amber {
+  background: rgba(138,96,16,0.12);
+  border-color: rgba(138,96,16,0.32);
+}
+html.light .mood-red {
+  background: rgba(140,46,30,0.12);
+  border-color: rgba(140,46,30,0.30);
+}
+html.light .mood-blue {
+  background: rgba(36,86,122,0.12);
+  border-color: rgba(36,86,122,0.28);
+}
+html.light .mood-green {
+  background: rgba(40,94,60,0.12);
+  border-color: rgba(40,94,60,0.28);
+}
+/* Badge light-mode fix */
+html.light .badge {
+  background: rgba(138,96,16,0.12);
+  border-color: rgba(138,96,16,0.30);
+}
+
 html.light ::-webkit-scrollbar-track  { background: var(--color-bg); }
 html.light ::-webkit-scrollbar-thumb  { background: var(--color-border); }
 html.light ::-webkit-scrollbar-thumb:hover { background: #a08860; }
@@ -156,6 +179,38 @@ html.light .card:hover { border-color: #a08860 !important; }
     background: rgba(224,168,50,0.08);
     color: var(--color-amber);
     border: 1px solid rgba(224,168,50,0.2);
+  }
+
+  /* ── Mood pill tag ────────────────────────────────────── */
+  .mood-tag {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 0.1rem 0.45rem;
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    border: 1px solid;
+  }
+  .mood-amber {
+    color: var(--color-amber);
+    background: rgba(224,168,50,0.1);
+    border-color: rgba(224,168,50,0.25);
+  }
+  .mood-red {
+    color: var(--color-red);
+    background: rgba(204,90,74,0.1);
+    border-color: rgba(204,90,74,0.25);
+  }
+  .mood-blue {
+    color: var(--color-blue);
+    background: rgba(107,154,191,0.1);
+    border-color: rgba(107,154,191,0.25);
+  }
+  .mood-green {
+    color: var(--color-green);
+    background: rgba(111,186,142,0.1);
+    border-color: rgba(111,186,142,0.25);
   }
 
   /* ── Divider ──────────────────────────────────────────── */

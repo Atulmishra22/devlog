@@ -1,0 +1,27 @@
+# ── Core ──────────────────────────────────────────────────────────────────
+Flask
+Werkzeug
+
+# ── Database ──────────────────────────────────────────────────────────────
+Flask-SQLAlchemy
+Flask-Migrate
+SQLAlchemy
+
+# ── Authentication ────────────────────────────────────────────────────────
+Flask-Security-Too          # Auth, token, hashing
+bcrypt                      # Password hashing backend
+Flask-WTF                   # Required by Flask-Security-Too
+
+# ── API ────────────────────────────────────────────────────────────────────
+Flask-CORS                  # Cross-Origin Resource Sharing
+
+# ── Email ─────────────────────────────────────────────────────────────────
+Flask-Mail
+
+# ── Utilities ─────────────────────────────────────────────────────────────
+python-dotenv               # Load .env into environment
+email-validator             # Validate email addresses
+
+# ── Dev / testing ─────────────────────────────────────────────────────────
+pytest
+pytest-flask

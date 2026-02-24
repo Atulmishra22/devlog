@@ -3,6 +3,7 @@ import { ref, reactive, onMounted, watch } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import api from '@/api/axios'
 import ConfirmModal from '@/components/ConfirmModal.vue'
+import SuspendUserModal from '@/components/SuspendUserModal.vue'
 
 // ── Confirm modal ─────────────────────────────────────────────────────────
 const modal = reactive({ show: false, title: '', message: '', onConfirm: null })
@@ -58,13 +59,13 @@ watch(userSearch, () => {
   searchTimer = setTimeout(() => loadUsers(true), 300)
 })
 
-async function suspendUser(u) {
-  const reason = prompt(`Reason for suspending @${u.username}:`, 'Violated community guidelines.')
-  if (reason === null) return
-  try {
-    await api.patch(`/admin/users/${u.id}/suspend`, { reason })
-    await loadUsers()
-  } catch (e) { alert(e.response?.data?.error || 'Failed') }
+// ── Suspend modal ─────────────────────────────────────────────────────────
+const suspendModal = reactive({ show: false, user: null, fromDetail: false })
+
+function suspendUser(u) {
+  suspendModal.user = u
+  suspendModal.fromDetail = false
+  suspendModal.show = true
 }
 
 async function activateUser(u) {
@@ -169,14 +170,24 @@ function openUserDetail(u) { selectedUser.value = { ...u } }
 function closeUserDetail() { selectedUser.value = null }
 
 // Actions that update both the list AND the open modal
-async function suspendUserModal(u) {
-  const reason = prompt(`Reason for suspending @${u.username}:`, 'Violated community guidelines.')
-  if (reason === null) return
+function suspendUserModal(u) {
+  suspendModal.user = u
+  suspendModal.fromDetail = true
+  suspendModal.show = true
+}
+
+async function handleSuspendConfirm(reason) {
+  const u = suspendModal.user
+  suspendModal.show = false
   try {
     const { data } = await api.patch(`/admin/users/${u.id}/suspend`, { reason })
-    if (selectedUser.value?.id === u.id) selectedUser.value = data.data
+    if (suspendModal.fromDetail && selectedUser.value?.id === u.id) selectedUser.value = data.data
     await loadUsers()
   } catch (e) { alert(e.response?.data?.error || 'Failed') }
+}
+
+function handleSuspendCancel() {
+  suspendModal.show = false
 }
 
 async function activateUserModal(u) {
@@ -332,7 +343,7 @@ async function deleteUserModal(u) {
             </template>
             <!-- Suspend/Activate -->
             <button v-if="!u.is_suspended && !u.roles.includes('admin')" @click.stop="suspendUserModal(u)" class="btn-danger text-[11px] py-1 px-3">Suspend</button>
-            <button v-else-if="u.is_suspended" @click.stop="activateUserModal(u)" class="btn-ghost text-[11px] py-1 px-3" style="border-color:var(--color-green);color:var(--color-green)">Activate</button>
+            <button v-else-if="u.is_suspended" @click.stop="activateUserModal(u)" class="btn-ghost-green text-[11px] py-1 px-3">Activate</button>
             <!-- Delete -->
             <button v-if="!u.roles.includes('admin')" @click.stop="deleteUserModal(u)" class="p-1.5 transition-opacity hover:opacity-60" style="color:var(--color-red)" title="Delete user">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
@@ -423,6 +434,13 @@ async function deleteUserModal(u) {
       @cancel="handleModalCancel"
     />
 
+    <SuspendUserModal
+      :show="suspendModal.show"
+      :user="suspendModal.user"
+      @confirm="handleSuspendConfirm"
+      @cancel="handleSuspendCancel"
+    />
+
     <!-- ── User Detail Modal ─────────────────────────────────────────────── -->
     <Transition name="page-fade">
       <div
@@ -436,7 +454,7 @@ async function deleteUserModal(u) {
           <!-- Modal header -->
           <div class="flex items-center justify-between px-6 py-4 border-b" style="border-color:var(--color-border)">
             <div class="flex items-center gap-3">
-              <div class="w-9 h-9 flex items-center justify-center text-sm font-bold flex-shrink-0" style="background:var(--color-amber);color:#0d0b08;font-family:var(--font-mono);border-radius:1px">
+              <div class="w-9 h-9 flex items-center justify-center text-sm font-bold flex-shrink-0" style="background:var(--color-amber);color:var(--color-on-amber);font-family:var(--font-mono);border-radius:1px">
                 {{ (selectedUser.username || 'U')[0].toUpperCase() }}
               </div>
               <div>
@@ -522,8 +540,7 @@ async function deleteUserModal(u) {
             <button
               v-else
               @click="activateUserModal(selectedUser)"
-              class="btn-ghost text-xs py-1.5 px-4"
-              style="border-color:var(--color-green);color:var(--color-green)"
+              class="btn-ghost-green text-xs py-1.5 px-4"
             >Activate</button>
             <!-- spacer -->
             <div class="flex-1"></div>

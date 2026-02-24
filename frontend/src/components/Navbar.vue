@@ -73,7 +73,7 @@ function logout() {
                 @click="menuOpen = !menuOpen"
                 class="flex items-center gap-2.5 transition-opacity hover:opacity-70"
               >
-                <div class="w-7 h-7 flex items-center justify-center text-[11px] font-bold" style="background:var(--color-amber);color:#0d0b08;font-family:var(--font-mono);border-radius:1px">
+                <div class="w-7 h-7 flex items-center justify-center text-[11px] font-bold" style="background:var(--color-amber);color:var(--color-on-amber);font-family:var(--font-mono);border-radius:1px">
                   {{ (auth.user?.username || 'U')[0].toUpperCase() }}
                 </div>
                 <span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--color-text-2);letter-spacing:0.05em">{{ auth.user?.username }}</span>

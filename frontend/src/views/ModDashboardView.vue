@@ -2,6 +2,7 @@
 import { ref, reactive, onMounted, watch } from 'vue'
 import api from '@/api/axios'
 import ConfirmModal from '@/components/ConfirmModal.vue'
+import HideLogModal from '@/components/HideLogModal.vue'
 
 // ── Confirm modal ─────────────────────────────────────────────────────────
 const modal = reactive({ show: false, title: '', message: '', onConfirm: null })
@@ -70,13 +71,24 @@ async function loadLogs(reset = false) {
   } catch (e) { console.error(e) } finally { logsLoading.value = false }
 }
 
-async function hideLog(log) {
-  const reason = prompt('Reason for hiding (shown to project owner):', 'Violates community guidelines.')
-  if (reason === null) return
+// ── Hide Log Modal ───────────────────────────────────────────────────────
+const hideModal = reactive({ show: false, log: null })
+
+function hideLog(log) {
+  hideModal.log = log
+  hideModal.show = true
+}
+
+async function handleHideConfirm(reason) {
+  hideModal.show = false
   try {
-    await api.post(`/moderation/logs/${log.id}/hide`, { reason })
+    await api.post(`/moderation/logs/${hideModal.log.id}/hide`, { reason })
     await loadLogs(true)
   } catch (e) { alert(e.response?.data?.error || 'Failed') }
+}
+
+function handleHideCancel() {
+  hideModal.show = false
 }
 
 async function deleteLog(log) {
@@ -195,7 +207,7 @@ function excerpt(text, n = 120) {
               <p v-if="log.hidden_reason" class="mt-2" style="font-size:0.75rem;color:var(--color-red)">Reason: {{ log.hidden_reason }}</p>
             </div>
             <div class="flex flex-col gap-1.5 flex-shrink-0">
-              <button @click="unhideLog(log)" class="btn-ghost text-xs py-1.5 px-3" style="border-color:var(--color-green);color:var(--color-green)">Restore</button>
+              <button @click="unhideLog(log)" class="btn-ghost-green text-xs py-1.5 px-3">Restore</button>
               <button @click="modDeleteLog(log)" class="btn-danger text-xs py-1.5 px-3">Delete</button>
             </div>
           </div>
@@ -227,8 +239,8 @@ function excerpt(text, n = 120) {
               <p style="font-size:0.8125rem;color:var(--color-text-2)">{{ excerpt(log.content, 100) }}</p>
             </div>
             <div class="flex flex-col gap-1.5 flex-shrink-0">
-              <button v-if="!log.is_hidden" @click="hideLog(log)" class="btn-ghost text-xs py-1.5 px-3" style="border-color:var(--color-red);color:var(--color-red)">Hide</button>
-              <button v-else @click="unhideLog(log)" class="btn-ghost text-xs py-1.5 px-3" style="border-color:var(--color-green);color:var(--color-green)">Restore</button>
+              <button v-if="!log.is_hidden" @click="hideLog(log)" class="btn-ghost-red text-xs py-1.5 px-3">Hide</button>
+              <button v-else @click="unhideLog(log)" class="btn-ghost-green text-xs py-1.5 px-3">Restore</button>
               <button @click="deleteLog(log)" class="btn-danger text-xs py-1.5 px-3">Delete</button>
             </div>
           </div>
@@ -275,6 +287,13 @@ function excerpt(text, n = 120) {
       :message="modal.message"
       @confirm="handleModalConfirm"
       @cancel="handleModalCancel"
+    />
+
+    <HideLogModal
+      :show="hideModal.show"
+      :log="hideModal.log"
+      @confirm="handleHideConfirm"
+      @cancel="handleHideCancel"
     />
   </div>
 </template>

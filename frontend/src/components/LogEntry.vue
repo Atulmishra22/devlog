@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import api from '@/api/axios'
 import CommentItem from './CommentItem.vue'
+import HideLogModal from './HideLogModal.vue'
 
 const props = defineProps({
   log: { type: Object, required: true },
@@ -79,13 +80,23 @@ async function deleteLog() {
   } catch (e) { console.error(e) }
 }
 
-async function staffHideLog() {
-  const reason = prompt('Reason for hiding (shown to project owner):', 'Violates community guidelines.')
-  if (reason === null) return
+// ── Hide modal ───────────────────────────────────────────────────────────
+const showHideModal = ref(false)
+
+function staffHideLog() {
+  showHideModal.value = true
+}
+
+async function handleHideConfirm(reason) {
+  showHideModal.value = false
   try {
     const { data } = await api.post(`/moderation/logs/${props.log.id}/hide`, { reason })
     emit('hidden', data.data)
   } catch (e) { alert(e.response?.data?.error || 'Failed to hide') }
+}
+
+function handleHideCancel() {
+  showHideModal.value = false
 }
 
 async function staffUnhideLog() {
@@ -210,6 +221,14 @@ function onCommentDeleted(id) {
           </svg>
         </button>
       </div>
+
+      <!-- Hide modal -->
+      <HideLogModal
+        :show="showHideModal"
+        :log="log"
+        @confirm="handleHideConfirm"
+        @cancel="handleHideCancel"
+      />
 
       <!-- Comments -->
       <Transition name="slide-up">

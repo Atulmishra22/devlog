@@ -18,9 +18,10 @@ html.light {
 
   --color-amber:     #8a6010;   /* deeper amber for legibility on warm bg */
   --color-amber-dim: #6e4c0a;
-  --color-green:     #285e3c;
+  --color-green:     #2a7a4e;   /* warm-tinted forest green — readable on parchment */
   --color-red:       #8c2e1e;
   --color-blue:      #24567a;
+  --color-on-amber:  #f0e4c4;   /* text ON amber button in light mode — warm cream */
 }
 
 html.light body { background-color: var(--color-bg); }
@@ -74,6 +75,7 @@ html.light .card:hover { border-color: #a08860 !important; }
   --color-green:     #6fba8e;
   --color-red:       #cc5a4a;
   --color-blue:      #6b9abf;
+  --color-on-amber:  #0d0b08;   /* text ON amber button in dark mode — near-black */
 }
 
 @layer base {
@@ -106,12 +108,12 @@ html.light .card:hover { border-color: #a08860 !important; }
     display: inline-flex; align-items: center; gap: 0.5rem;
     padding: 0.625rem 1.375rem;
     background: var(--color-amber);
-    color: #0d0b08; font-weight: 600; font-size: 0.8125rem;
+    color: var(--color-on-amber); font-weight: 600; font-size: 0.8125rem;
     font-family: var(--font-mono); letter-spacing: 0.03em;
     border-radius: 2px; border: none; cursor: pointer;
     transition: all 0.15s ease; text-decoration: none;
   }
-  .btn-primary:hover { background: #f0b93a; box-shadow: 0 0 0 3px rgba(224,168,50,0.2); }
+  .btn-primary:hover { background: var(--color-amber-dim); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-amber) 30%, transparent); }
   .btn-primary:active { transform: translateY(1px); }
   .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 
@@ -137,6 +139,40 @@ html.light .card:hover { border-color: #a08860 !important; }
   }
   .btn-danger:hover { background: rgba(204,90,74,0.1); border-color: var(--color-red); }
   .btn-danger:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* Green variant — keeps green text/border on hover, never hijacked by btn-ghost */
+  .btn-ghost-green {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: transparent;
+    color: var(--color-green);
+    font-weight: 500; font-size: 0.8125rem;
+    font-family: var(--font-mono); letter-spacing: 0.02em;
+    border-radius: 2px; border: 1px solid var(--color-green);
+    cursor: pointer; transition: all 0.15s ease; text-decoration: none;
+  }
+  .btn-ghost-green:hover {
+    background: color-mix(in srgb, var(--color-green) 12%, transparent);
+    border-color: var(--color-green);
+    color: var(--color-green);
+  }
+  .btn-ghost-green:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Red ghost variant — keeps red text/border on hover */
+  .btn-ghost-red {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: transparent;
+    color: var(--color-red);
+    font-weight: 500; font-size: 0.8125rem;
+    font-family: var(--font-mono); letter-spacing: 0.02em;
+    border-radius: 2px; border: 1px solid var(--color-red);
+    cursor: pointer; transition: all 0.15s ease; text-decoration: none;
+  }
+  .btn-ghost-red:hover {
+    background: color-mix(in srgb, var(--color-red) 12%, transparent);
+    border-color: var(--color-red);
+    color: var(--color-red);
+  }
+  .btn-ghost-red:disabled { opacity: 0.4; cursor: not-allowed; }
 
   /* ── Card ─────────────────────────────────────────────── */
   .card {

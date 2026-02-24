@@ -68,7 +68,7 @@ devlog/
 ### Prerequisites
 
 - Python 3.11+
-- Node.js 18+
+- Node.js 20.19+ or 22.12+
 - [uv](https://github.com/astral-sh/uv) (recommended) or pip
 
 ### Backend
@@ -121,3 +121,14 @@ The app will be available at `http://localhost:5173`.
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+---
+
+## Contributing
+
+1. Fork the repository and create a feature branch (`git checkout -b feat/your-feature`).
+2. Make your changes, following the existing code style.
+3. Test both backend and frontend before opening a PR.
+4. Open a pull request with a clear description of the change and why it's needed.
+
+Bug reports and feature requests are welcome via [Issues](../../issues).

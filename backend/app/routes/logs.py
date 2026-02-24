@@ -6,9 +6,10 @@ from __future__ import annotations
 
 from flask import Blueprint, current_app, request
 from flask_security import current_user
+from sqlalchemy.orm import joinedload, selectinload
 
 from app.extensions import db
-from app.models import Log, Project
+from app.models import Comment, Log, Project, User
 from app.utils import (
     error,
     get_json_or_400,
@@ -82,7 +83,10 @@ def create_log(project_id: int):
 # ---------------------------------------------------------------------------
 @logs_bp.get("/<int:log_id>")
 def get_log(log_id: int):
-    log = Log.query.get_or_404(log_id)
+    log = Log.query.options(
+        joinedload(Log.project),
+        selectinload(Log.comments).joinedload(Comment.author).selectinload(User.roles),
+    ).get_or_404(log_id)
     project = log.project
     if not project.is_public:
         if not current_user.is_authenticated or project.owner_id != current_user.id:
@@ -96,7 +100,7 @@ def get_log(log_id: int):
 @logs_bp.patch("/<int:log_id>")
 @login_required
 def update_log(log_id: int):
-    log = Log.query.get_or_404(log_id)
+    log = Log.query.options(joinedload(Log.project)).get_or_404(log_id)
     if log.project.owner_id != current_user.id:
         return error("You don't own this log.", 403)
 
@@ -119,7 +123,7 @@ def update_log(log_id: int):
 @logs_bp.delete("/<int:log_id>")
 @login_required
 def delete_log(log_id: int):
-    log = Log.query.get_or_404(log_id)
+    log = Log.query.options(joinedload(Log.project)).get_or_404(log_id)
     if log.project.owner_id != current_user.id:
         return error("You don't own this log.", 403)
 

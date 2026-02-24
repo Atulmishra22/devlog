@@ -21,6 +21,7 @@ from sqlalchemy import (
     Table,
     Text,
     UniqueConstraint,
+    func,
 )
 from sqlalchemy.orm import relationship
 
@@ -94,13 +95,16 @@ class User(db.Model, UserMixin):  # type: ignore[misc]
 
     # ── Helpers ───────────────────────────────────────────────────────────
     def to_public_dict(self) -> dict:
+        project_count = db.session.query(func.count(Project.id)).filter(
+            Project.owner_id == self.id
+        ).scalar()
         return {
             "id": self.id,
             "username": self.username,
             "bio": self.bio,
             "avatar_url": self.avatar_url,
             "created_at": self.created_at.isoformat(),
-            "project_count": len(self.projects),
+            "project_count": project_count,
             "roles": [r.name for r in self.roles],
             "is_suspended": self.is_suspended,
         }
@@ -147,7 +151,7 @@ class Project(db.Model):  # type: ignore[misc]
     )
 
     # ── FK ───────────────────────────────────────────────────────────────
-    owner_id = Column(Integer, ForeignKey("user.id"), nullable=False)
+    owner_id = Column(Integer, ForeignKey("user.id"), nullable=False, index=True)
 
     # ── Relationships ─────────────────────────────────────────────────────
     owner = relationship("User", back_populates="projects")
@@ -162,7 +166,9 @@ class Project(db.Model):  # type: ignore[misc]
     # ── Helpers ───────────────────────────────────────────────────────────
     @property
     def star_count(self) -> int:
-        return len(self.stars)
+        return db.session.query(func.count(Star.id)).filter(
+            Star.project_id == self.id
+        ).scalar()
 
     @property
     def tech_stack_list(self) -> list[str]:
@@ -181,13 +187,15 @@ class Project(db.Model):  # type: ignore[misc]
             "is_public": self.is_public,
             "status": self.status,
             "star_count": self.star_count,
-            "log_count": len(self.logs),
+            "log_count": db.session.query(func.count(Log.id)).filter(
+                Log.project_id == self.id
+            ).scalar(),
             "created_at": self.created_at.isoformat(),
             "updated_at": self.updated_at.isoformat(),
             "owner": self.owner.to_public_dict() if self.owner else None,
-            "is_starred": any(s.user_id == starred_by for s in self.stars)
-            if starred_by
-            else False,
+            "is_starred": bool(
+                Star.query.filter_by(user_id=starred_by, project_id=self.id).first()
+            ) if starred_by else False,
         }
         if include_logs:
             data["logs"] = [log.to_dict() for log in self.logs]
@@ -222,7 +230,7 @@ class Log(db.Model):  # type: ignore[misc]
     )
 
     # ── FK ───────────────────────────────────────────────────────────────
-    project_id = Column(Integer, ForeignKey("project.id"), nullable=False)
+    project_id = Column(Integer, ForeignKey("project.id"), nullable=False, index=True)
 
     # ── Relationships ─────────────────────────────────────────────────────
     project = relationship("Project", back_populates="logs")
@@ -240,7 +248,9 @@ class Log(db.Model):  # type: ignore[misc]
             "mood": self.mood,
             "is_hidden": self.is_hidden,
             "hidden_reason": self.hidden_reason,
-            "comment_count": len(self.comments),
+            "comment_count": db.session.query(func.count(Comment.id)).filter(
+                Comment.log_id == self.id
+            ).scalar(),
             "created_at": self.created_at.isoformat(),
             "updated_at": self.updated_at.isoformat(),
             "project_id": self.project_id,
@@ -270,8 +280,8 @@ class Comment(db.Model):  # type: ignore[misc]
     )
 
     # ── FKs ──────────────────────────────────────────────────────────────
-    author_id = Column(Integer, ForeignKey("user.id"), nullable=False)
-    log_id = Column(Integer, ForeignKey("log.id"), nullable=False)
+    author_id = Column(Integer, ForeignKey("user.id"), nullable=False, index=True)
+    log_id = Column(Integer, ForeignKey("log.id"), nullable=False, index=True)
 
     # ── Relationships ─────────────────────────────────────────────────────
     author = relationship("User", back_populates="comments")
@@ -303,8 +313,8 @@ class Star(db.Model):  # type: ignore[misc]
     id = Column(Integer, primary_key=True)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
-    user_id = Column(Integer, ForeignKey("user.id"), nullable=False)
-    project_id = Column(Integer, ForeignKey("project.id"), nullable=False)
+    user_id = Column(Integer, ForeignKey("user.id"), nullable=False, index=True)
+    project_id = Column(Integer, ForeignKey("project.id"), nullable=False, index=True)
 
     user = relationship("User", back_populates="stars")
     project = relationship("Project", back_populates="stars")
@@ -325,7 +335,7 @@ class Announcement(db.Model):  # type: ignore[misc]
     is_active = Column(Boolean, default=True, nullable=False)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
-    author_id = Column(Integer, ForeignKey("user.id"), nullable=False)
+    author_id = Column(Integer, ForeignKey("user.id"), nullable=False, index=True)
     author = relationship("User")
 
     def to_dict(self) -> dict:

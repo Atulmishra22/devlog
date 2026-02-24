@@ -162,6 +162,50 @@ function formatDate(iso) {
 function roleColor(name) {
   return name === 'admin' ? 'color:var(--color-amber)' : name === 'moderator' ? 'color:var(--color-blue)' : 'color:var(--color-text-3)'
 }
+
+// ── User detail modal ─────────────────────────────────────────────────────
+const selectedUser = ref(null)
+function openUserDetail(u) { selectedUser.value = { ...u } }
+function closeUserDetail() { selectedUser.value = null }
+
+// Actions that update both the list AND the open modal
+async function suspendUserModal(u) {
+  const reason = prompt(`Reason for suspending @${u.username}:`, 'Violated community guidelines.')
+  if (reason === null) return
+  try {
+    const { data } = await api.patch(`/admin/users/${u.id}/suspend`, { reason })
+    if (selectedUser.value?.id === u.id) selectedUser.value = data.data
+    await loadUsers()
+  } catch (e) { alert(e.response?.data?.error || 'Failed') }
+}
+
+async function activateUserModal(u) {
+  try {
+    const { data } = await api.patch(`/admin/users/${u.id}/activate`)
+    if (selectedUser.value?.id === u.id) selectedUser.value = data.data
+    await loadUsers()
+  } catch (e) { alert(e.response?.data?.error || 'Failed') }
+}
+
+async function setRoleModal(u, role) {
+  try {
+    const { data } = await api.patch(`/admin/users/${u.id}/set-role`, { role })
+    if (selectedUser.value?.id === u.id) selectedUser.value = data.data
+    await loadUsers()
+  } catch (e) { alert(e.response?.data?.error || 'Failed') }
+}
+
+async function deleteUserModal(u) {
+  closeUserDetail()
+  askConfirm(
+    'Delete User',
+    `Permanently delete @${u.username}? This deletes all their projects and logs.`,
+    async () => {
+      try { await api.delete(`/admin/users/${u.id}`); await loadUsers() }
+      catch (e) { alert(e.response?.data?.error || 'Failed') }
+    }
+  )
+}
 </script>
 
 <template>
@@ -265,7 +309,12 @@ function roleColor(name) {
       </div>
       <div v-else>
         <div class="ruled mb-0"></div>
-        <div v-for="u in users" :key="u.id" class="flex items-start justify-between gap-4 py-4 border-b" style="border-color:var(--color-border)">
+        <div
+          v-for="u in users" :key="u.id"
+          class="flex items-start justify-between gap-4 py-4 border-b cursor-pointer transition-colors hover:bg-[var(--color-surface)]"
+          style="border-color:var(--color-border)"
+          @click="openUserDetail(u)"
+        >
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-2 flex-wrap mb-1">
               <span style="font-family:var(--font-display);font-weight:600;color:var(--color-text);font-size:0.9375rem">{{ u.username }}</span>
@@ -278,14 +327,14 @@ function roleColor(name) {
           <div class="flex items-center gap-1.5 flex-shrink-0 flex-wrap justify-end">
             <!-- Role toggle -->
             <template v-if="!u.roles.includes('admin')">
-              <button v-if="!u.roles.includes('moderator')" @click="setRole(u, 'moderator')" class="px-2.5 py-1 text-[11px] border transition-all" style="border-radius:1px;font-family:var(--font-mono);border-color:var(--color-blue);color:var(--color-blue)">+ Mod</button>
-              <button v-else @click="setRole(u, 'user')" class="px-2.5 py-1 text-[11px] border transition-all" style="border-radius:1px;font-family:var(--font-mono);border-color:var(--color-border);color:var(--color-text-3)">− Mod</button>
+              <button v-if="!u.roles.includes('moderator')" @click.stop="setRoleModal(u, 'moderator')" class="px-2.5 py-1 text-[11px] border transition-all" style="border-radius:1px;font-family:var(--font-mono);border-color:var(--color-blue);color:var(--color-blue)">+ Mod</button>
+              <button v-else @click.stop="setRoleModal(u, 'user')" class="px-2.5 py-1 text-[11px] border transition-all" style="border-radius:1px;font-family:var(--font-mono);border-color:var(--color-border);color:var(--color-text-3)">− Mod</button>
             </template>
             <!-- Suspend/Activate -->
-            <button v-if="!u.is_suspended && !u.roles.includes('admin')" @click="suspendUser(u)" class="btn-danger text-[11px] py-1 px-3">Suspend</button>
-            <button v-else-if="u.is_suspended" @click="activateUser(u)" class="btn-ghost text-[11px] py-1 px-3" style="border-color:var(--color-green);color:var(--color-green)">Activate</button>
+            <button v-if="!u.is_suspended && !u.roles.includes('admin')" @click.stop="suspendUserModal(u)" class="btn-danger text-[11px] py-1 px-3">Suspend</button>
+            <button v-else-if="u.is_suspended" @click.stop="activateUserModal(u)" class="btn-ghost text-[11px] py-1 px-3" style="border-color:var(--color-green);color:var(--color-green)">Activate</button>
             <!-- Delete -->
-            <button v-if="!u.roles.includes('admin')" @click="deleteUser(u)" class="p-1.5 transition-opacity hover:opacity-60" style="color:var(--color-red)" title="Delete user">
+            <button v-if="!u.roles.includes('admin')" @click.stop="deleteUserModal(u)" class="p-1.5 transition-opacity hover:opacity-60" style="color:var(--color-red)" title="Delete user">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
             </button>
           </div>
@@ -373,5 +422,123 @@ function roleColor(name) {
       @confirm="handleModalConfirm"
       @cancel="handleModalCancel"
     />
+
+    <!-- ── User Detail Modal ─────────────────────────────────────────────── -->
+    <Transition name="page-fade">
+      <div
+        v-if="selectedUser"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4"
+        style="background:rgba(0,0,0,0.6);backdrop-filter:blur(4px)"
+        @click.self="closeUserDetail"
+      >
+        <div class="w-full max-w-lg" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:2px">
+
+          <!-- Modal header -->
+          <div class="flex items-center justify-between px-6 py-4 border-b" style="border-color:var(--color-border)">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 flex items-center justify-center text-sm font-bold flex-shrink-0" style="background:var(--color-amber);color:#0d0b08;font-family:var(--font-mono);border-radius:1px">
+                {{ (selectedUser.username || 'U')[0].toUpperCase() }}
+              </div>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span style="font-family:var(--font-display);font-size:1.1rem;font-weight:700;color:var(--color-text)">{{ selectedUser.username }}</span>
+                  <span v-for="r in selectedUser.roles" :key="r" class="badge text-[10px]" :style="roleColor(r)">{{ r }}</span>
+                  <span v-if="selectedUser.is_suspended" class="badge text-[10px]" style="background:rgba(204,90,74,0.15);color:var(--color-red)">suspended</span>
+                  <span v-if="!selectedUser.active" class="badge text-[10px]" style="background:rgba(204,90,74,0.1);color:var(--color-text-3)">inactive</span>
+                </div>
+                <p style="font-family:var(--font-mono);font-size:0.6rem;color:var(--color-text-3)">ID #{{ selectedUser.id }}</p>
+              </div>
+            </div>
+            <button @click="closeUserDetail" class="p-1.5 transition-opacity hover:opacity-60" style="color:var(--color-text-3)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Details grid -->
+          <div class="px-6 py-5 space-y-4">
+            <!-- Row: email -->
+            <div class="grid grid-cols-[120px_1fr] gap-2 items-start">
+              <span class="label" style="margin:0;padding-top:1px">Email</span>
+              <span style="font-size:0.875rem;color:var(--color-text);font-family:var(--font-mono);font-size:0.75rem">{{ selectedUser.email }}</span>
+            </div>
+            <!-- Row: bio -->
+            <div v-if="selectedUser.bio" class="grid grid-cols-[120px_1fr] gap-2 items-start">
+              <span class="label" style="margin:0;padding-top:1px">Bio</span>
+              <span style="font-size:0.875rem;color:var(--color-text-2);line-height:1.6">{{ selectedUser.bio }}</span>
+            </div>
+            <!-- Row: joined -->
+            <div class="grid grid-cols-[120px_1fr] gap-2 items-center">
+              <span class="label" style="margin:0">Joined</span>
+              <span style="font-family:var(--font-mono);font-size:0.72rem;color:var(--color-text-2)">{{ formatDate(selectedUser.created_at) }}</span>
+            </div>
+            <!-- Row: last login -->
+            <div class="grid grid-cols-[120px_1fr] gap-2 items-center">
+              <span class="label" style="margin:0">Last Login</span>
+              <span style="font-family:var(--font-mono);font-size:0.72rem;color:var(--color-text-2)">{{ formatDate(selectedUser.last_login_at) }}</span>
+            </div>
+            <!-- Row: projects -->
+            <div class="grid grid-cols-[120px_1fr] gap-2 items-center">
+              <span class="label" style="margin:0">Projects</span>
+              <span style="font-family:var(--font-mono);font-size:0.72rem;color:var(--color-text-2)">{{ selectedUser.project_count }}</span>
+            </div>
+            <!-- Row: account status -->
+            <div class="grid grid-cols-[120px_1fr] gap-2 items-center">
+              <span class="label" style="margin:0">Status</span>
+              <span style="font-family:var(--font-mono);font-size:0.72rem" :style="selectedUser.is_suspended ? 'color:var(--color-red)' : 'color:var(--color-green)'">
+                {{ selectedUser.is_suspended ? 'Suspended' : 'Active' }}
+              </span>
+            </div>
+            <!-- Suspension info -->
+            <div v-if="selectedUser.is_suspended" class="px-4 py-3 border-l-2" style="border-color:var(--color-red);background:rgba(204,90,74,0.06);border-radius:1px">
+              <p class="label" style="margin-bottom:0.25rem">Suspension Reason</p>
+              <p style="font-size:0.8125rem;color:var(--color-red)">{{ selectedUser.suspended_reason || 'No reason provided.' }}</p>
+              <p style="font-family:var(--font-mono);font-size:0.6rem;color:var(--color-text-3);margin-top:0.25rem">Since {{ formatDate(selectedUser.suspended_at) }}</p>
+            </div>
+          </div>
+
+          <!-- Actions footer -->
+          <div v-if="!selectedUser.roles.includes('admin')" class="px-6 py-4 border-t flex items-center gap-2 flex-wrap" style="border-color:var(--color-border);background:var(--color-surface-2)">
+            <!-- Role toggle -->
+            <button
+              v-if="!selectedUser.roles.includes('moderator')"
+              @click="setRoleModal(selectedUser, 'moderator')"
+              class="px-3 py-1.5 text-xs border transition-all"
+              style="border-radius:1px;font-family:var(--font-mono);border-color:var(--color-blue);color:var(--color-blue)"
+            >+ Moderator</button>
+            <button
+              v-else
+              @click="setRoleModal(selectedUser, 'user')"
+              class="px-3 py-1.5 text-xs border transition-all"
+              style="border-radius:1px;font-family:var(--font-mono);border-color:var(--color-border);color:var(--color-text-3)"
+            >− Remove Mod</button>
+            <!-- Suspend / Activate -->
+            <button
+              v-if="!selectedUser.is_suspended"
+              @click="suspendUserModal(selectedUser)"
+              class="btn-danger text-xs py-1.5 px-4"
+            >Suspend</button>
+            <button
+              v-else
+              @click="activateUserModal(selectedUser)"
+              class="btn-ghost text-xs py-1.5 px-4"
+              style="border-color:var(--color-green);color:var(--color-green)"
+            >Activate</button>
+            <!-- spacer -->
+            <div class="flex-1"></div>
+            <!-- Delete -->
+            <button @click="deleteUserModal(selectedUser)" class="btn-danger text-xs py-1.5 px-4">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+              Delete User
+            </button>
+          </div>
+          <div v-else class="px-6 py-3 border-t" style="border-color:var(--color-border);background:var(--color-surface-2)">
+            <p style="font-family:var(--font-mono);font-size:0.6rem;color:var(--color-text-3)">Admin accounts cannot be modified.</p>
+          </div>
+
+        </div>
+      </div>
+    </Transition>
   </div>
 </template>

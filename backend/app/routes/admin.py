@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 
 from flask import Blueprint, request
 from flask_security import current_user
+from sqlalchemy.orm import selectinload
 
 from app.extensions import db
 from app.models import Announcement, Comment, Log, Project, User
@@ -69,7 +70,7 @@ def list_users():
     q        = request.args.get("q", "").strip()
     role     = request.args.get("role", "").strip()
 
-    query = User.query
+    query = User.query.options(selectinload(User.roles))
     if q:
         query = query.filter(
             User.username.ilike(f"%{q}%") | User.email.ilike(f"%{q}%")

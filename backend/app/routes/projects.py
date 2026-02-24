@@ -6,9 +6,10 @@ from __future__ import annotations
 
 from flask import Blueprint, current_app, request
 from flask_security import current_user
+from sqlalchemy.orm import joinedload, selectinload
 
 from app.extensions import db
-from app.models import Project, Star
+from app.models import Log, Project, Star, User
 from app.utils import (
     error,
     get_json_or_400,
@@ -32,7 +33,9 @@ def list_projects():
     tech = request.args.get("tech", "").strip()
     status = request.args.get("status", "").strip()
 
-    query = Project.query.filter_by(is_public=True)
+    query = Project.query.filter_by(is_public=True).options(
+        joinedload(Project.owner).selectinload(User.roles),
+    )
 
     if search:
         query = query.filter(
@@ -64,7 +67,9 @@ def my_projects():
     default_per_page = current_app.config.get("PROJECTS_PER_PAGE", 12)
     per_page = min(request.args.get("per_page", default_per_page, type=int), 100)
 
-    query = Project.query.filter_by(owner_id=current_user.id).order_by(
+    query = Project.query.filter_by(owner_id=current_user.id).options(
+        joinedload(Project.owner).selectinload(User.roles),
+    ).order_by(
         Project.updated_at.desc()
     )
     result = paginate(query, page, per_page, lambda p: p.to_dict(starred_by=current_user.id))
@@ -111,7 +116,10 @@ def create_project():
 # ---------------------------------------------------------------------------
 @projects_bp.get("/<int:project_id>")
 def get_project(project_id: int):
-    project = Project.query.get_or_404(project_id)
+    project = Project.query.options(
+        joinedload(Project.owner).selectinload(User.roles),
+        selectinload(Project.logs),
+    ).filter(Project.id == project_id).first_or_404()
     if not project.is_public:
         if not current_user.is_authenticated or project.owner_id != current_user.id:
             return error("This project is private.", 403)

@@ -1,5 +1,36 @@
 @import "tailwindcss";
 
+/* ── Light mode variable overrides ───────────────────────────────────────
+   Applied when <html class="light"> is set by the theme store.
+   Aged-paper / sepia-journal palette — same warmth as dark, just inverted.
+   Think old book pages, amber lamplight, coffee-stained notebooks.
+────────────────────────────────────────────────────────────────────────── */
+html.light {
+  --color-bg:        #e8dcc8;   /* deep warm parchment — amber baked in */
+  --color-surface:   #dfd0b5;   /* a shade darker: aged paper */
+  --color-surface-2: #d4c4a0;   /* deeper still: honey-brown paper */
+  --color-border:    #b89e7a;   /* warm tan border — clearly visible */
+  --color-border-2:  #c4ad88;   /* slightly lighter warm border */
+
+  --color-text:   #18110a;      /* deep ink brown, warm not grey */
+  --color-text-2: #40301c;      /* medium warm brown */
+  --color-text-3: #7a6248;      /* muted amber-brown */
+
+  --color-amber:     #8a6010;   /* deeper amber for legibility on warm bg */
+  --color-amber-dim: #6e4c0a;
+  --color-green:     #285e3c;
+  --color-red:       #8c2e1e;
+  --color-blue:      #24567a;
+}
+
+html.light body { background-color: var(--color-bg); }
+
+html.light ::-webkit-scrollbar-track  { background: var(--color-bg); }
+html.light ::-webkit-scrollbar-thumb  { background: var(--color-border); }
+html.light ::-webkit-scrollbar-thumb:hover { background: #a08860; }
+
+html.light .card:hover { border-color: #a08860 !important; }
+
 @theme {
   --font-display: 'Fraunces', Georgia, serif;
   --font-sans:    'DM Sans', system-ui, sans-serif;

@@ -1,16 +1,23 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { onClickOutside } from '@vueuse/core'
 import { useAuthStore } from '@/stores/auth'
+import { useThemeStore } from '@/stores/theme'
 
 const auth = useAuthStore()
+const theme = useThemeStore()
 const router = useRouter()
 const menuOpen = ref(false)
 const mobileOpen = ref(false)
 const dropdownRef = ref(null)
 
 onClickOutside(dropdownRef, () => { menuOpen.value = false })
+
+// Dynamic navbar bg — dark: deep warm black, light: warm parchment
+const navBg = computed(() =>
+  theme.isDark ? 'rgba(13,11,8,0.96)' : 'rgba(232,220,200,0.97)'
+)
 
 function logout() {
   menuOpen.value = false
@@ -21,7 +28,7 @@ function logout() {
 </script>
 
 <template>
-  <nav class="sticky top-0 z-50 border-b" style="border-color:var(--color-border);background:rgba(13,11,8,0.96);backdrop-filter:blur(12px)">
+  <nav class="sticky top-0 z-50 border-b" :style="`border-color:var(--color-border);background:${navBg};backdrop-filter:blur(12px)`">
     <!-- top amber accent line -->
     <div class="h-px w-full" style="background:var(--color-amber);opacity:0.6"></div>
     <div class="max-w-5xl mx-auto px-5 sm:px-8">
@@ -106,6 +113,27 @@ function logout() {
             <RouterLink to="/login" class="btn-ghost text-[0.7rem] py-1.5 px-4">Sign In</RouterLink>
             <RouterLink to="/register" class="btn-primary text-[0.7rem] py-1.5 px-4">Start Logging</RouterLink>
           </template>
+
+          <!-- Theme toggle -->
+          <button
+            @click="theme.toggle()"
+            class="theme-toggle"
+            :title="theme.isDark ? 'Switch to light mode' : 'Switch to dark mode'"
+            :aria-label="theme.isDark ? 'Switch to light mode' : 'Switch to dark mode'"
+          >
+            <!-- Sun (shown in dark mode — click to go light) -->
+            <svg v-if="theme.isDark" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="5"/>
+              <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+              <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+            <!-- Moon (shown in light mode — click to go dark) -->
+            <svg v-else width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </button>
         </div>
 
         <!-- Mobile hamburger -->
@@ -135,6 +163,22 @@ function logout() {
           <RouterLink to="/login" @click="mobileOpen = false" class="block px-3 py-2" style="font-family:var(--font-mono);font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-text-2)">Sign In</RouterLink>
           <RouterLink to="/register" @click="mobileOpen = false" class="block px-3 py-2" style="font-family:var(--font-mono);font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-amber)">Start Logging</RouterLink>
         </template>
+        <!-- Mobile theme toggle -->
+        <div class="border-t pt-3 mt-1" style="border-color:var(--color-border)">
+          <button @click="theme.toggle()" class="flex items-center gap-2.5 px-3 py-2 w-full" style="font-family:var(--font-mono);font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-text-2)">
+            <svg v-if="theme.isDark" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="5"/>
+              <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+              <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+            <svg v-else width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            {{ theme.isDark ? 'Light mode' : 'Dark mode' }}
+          </button>
+        </div>
       </div>
     </Transition>
   </nav>
@@ -145,4 +189,17 @@ function logout() {
 .nav-link:hover { color: var(--color-text); }
 .nav-link-active { color: var(--color-amber) !important; }
 .dropdown-item:hover { background: var(--color-surface-2); }
+.theme-toggle {
+  display: flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px;
+  color: var(--color-text-3);
+  border-radius: 2px;
+  border: 1px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+  background: transparent;
+}
+.theme-toggle:hover {
+  color: var(--color-amber);
+  border-color: var(--color-border);
+}
 </style>

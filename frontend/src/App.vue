@@ -2,9 +2,13 @@
 import { RouterView } from 'vue-router'
 import Navbar from '@/components/Navbar.vue'
 import { useAuthStore } from '@/stores/auth'
+import { useThemeStore } from '@/stores/theme'
 
 const auth = useAuthStore()
 auth.initFromStorage()
+
+// Initialize theme — applies html.light class from localStorage immediately
+useThemeStore()
 </script>
 
 <template>

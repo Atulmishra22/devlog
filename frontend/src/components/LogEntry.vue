@@ -23,6 +23,9 @@ const editTitle = ref(props.log.title || '')
 const editContent = ref(props.log.content)
 const editMood = ref(props.log.mood || '')
 
+// Local reactive count — stays in sync without needing a parent re-fetch
+const commentCount = ref(props.log.comment_count ?? 0)
+
 const moodMap = {
   excited:    { emoji: '🚀', label: 'excited',    style: 'color:var(--color-amber)' },
   productive: { emoji: '⚡', label: 'productive', style: 'color:var(--color-amber)' },
@@ -52,6 +55,7 @@ async function postComment() {
   try {
     const { data } = await api.post(`/comments/log/${props.log.id}`, { body: commentText.value.trim() })
     comments.value.push(data.data)
+    commentCount.value++
     commentText.value = ''
   } catch (e) { console.error(e) } finally { submittingComment.value = false }
 }
@@ -93,6 +97,7 @@ async function staffUnhideLog() {
 
 function onCommentDeleted(id) {
   comments.value = comments.value.filter(c => c.id !== id)
+  commentCount.value--
 }
 </script>
 
@@ -199,7 +204,7 @@ function onCommentDeleted(id) {
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
           </svg>
-          {{ log.comment_count }} comment{{ log.comment_count !== 1 ? 's' : '' }}
+          {{ commentCount }} comment{{ commentCount !== 1 ? 's' : '' }}
           <svg :class="expanded ? 'rotate-180' : ''" class="transition-transform" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
             <polyline points="6 9 12 15 18 9"/>
           </svg>

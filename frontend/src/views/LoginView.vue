@@ -11,6 +11,7 @@ const password = ref('')
 const error = ref('')
 const loading = ref(false)
 const showPass = ref(false)
+const isSuspended = route.query.suspended === '1'
 
 async function submit() {
   if (loading.value) return
@@ -44,6 +45,14 @@ async function submit() {
           New here?
           <RouterLink to="/register" style="color:var(--color-amber)" class="underline underline-offset-2">Create an account</RouterLink>
         </p>
+      </div>
+
+      <!-- Suspended banner -->
+      <div v-if="isSuspended" class="mb-5 px-4 py-3 border-l-2 flex items-start gap-2" style="border-color:var(--color-amber);background:rgba(212,152,40,0.1)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="mt-0.5 shrink-0" style="color:var(--color-amber)">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <span style="font-size:0.8125rem;color:var(--color-amber)">Your account has been suspended. Please contact support for details.</span>
       </div>
 
       <!-- Error -->

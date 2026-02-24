@@ -14,14 +14,21 @@ api.interceptors.request.use((config) => {
   return config
 })
 
-// Handle 401 globally — clear auth and redirect
+// Handle 401 / suspended-403 globally — clear auth and redirect
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    const status = error.response?.status
+    const msg    = error.response?.data?.error ?? ''
+
+    if (status === 401) {
       localStorage.removeItem('devlog_token')
       localStorage.removeItem('devlog_user')
       window.location.href = '/login'
+    } else if (status === 403 && msg.toLowerCase().includes('suspended')) {
+      localStorage.removeItem('devlog_token')
+      localStorage.removeItem('devlog_user')
+      window.location.href = '/login?suspended=1'
     }
     return Promise.reject(error)
   },

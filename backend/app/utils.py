@@ -77,6 +77,8 @@ def admin_required(fn: Callable) -> Callable:
     def decorated(*args: Any, **kwargs: Any) -> Any:
         if not current_user.is_authenticated:
             return error("Authentication required", 401)
+        if current_user.is_suspended:
+            return error("Your account has been suspended.", 403)
         if not current_user.has_role("admin"):
             return error("Admin access required", 403)
         return fn(*args, **kwargs)
@@ -91,6 +93,8 @@ def moderator_required(fn: Callable) -> Callable:
     def decorated(*args: Any, **kwargs: Any) -> Any:
         if not current_user.is_authenticated:
             return error("Authentication required", 401)
+        if current_user.is_suspended:
+            return error("Your account has been suspended.", 403)
         if not current_user.has_role("moderator"):
             return error("Moderator access required", 403)
         return fn(*args, **kwargs)
@@ -105,6 +109,8 @@ def mod_or_admin_required(fn: Callable) -> Callable:
     def decorated(*args: Any, **kwargs: Any) -> Any:
         if not current_user.is_authenticated:
             return error("Authentication required", 401)
+        if current_user.is_suspended:
+            return error("Your account has been suspended.", 403)
         if not (current_user.has_role("admin") or current_user.has_role("moderator")):
             return error("Staff access required", 403)
         return fn(*args, **kwargs)
